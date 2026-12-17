@@ -1,42 +1,63 @@
+import com.av.builder.CircuitBuilder;
 import com.av.model.Circuit;
 import com.av.model.Etape;
 import org.junit.jupiter.api.Test;
+
 import java.math.BigDecimal;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class CircuitTest {
 
     @Test
     void shouldCreateValidCircuit() {
-        Circuit circuit = new Circuit(
-                1, "Circuit Djerba", "Djerba",
-                5, new BigDecimal("800")
-        );
+
+        Circuit circuit = new CircuitBuilder()
+                .id(1)
+                .nom("Circuit Djerba")
+                .destination("Djerba")
+                .dureeJours(5)
+                .prixBase(new BigDecimal("800"))
+                .build();
 
         assertEquals("Circuit Djerba", circuit.getNom());
+        assertEquals("Djerba", circuit.getDestination());
         assertEquals(new BigDecimal("800"), circuit.getPrixBase());
     }
 
     @Test
     void shouldAddEtapeToCircuit() {
-        Circuit circuit = new Circuit(
-                1, "Circuit Djerba", "Djerba",
-                5, new BigDecimal("800")
+
+        Etape etape = new Etape(
+                "Visite Houmt Souk", "Djerba", 1
         );
 
-        Etape etape = new Etape("Visite Houmt Souk", "Djerba", 1);
-
-        circuit.ajouterEtape(etape);
+        Circuit circuit = new CircuitBuilder()
+                .id(1)
+                .nom("Circuit Djerba")
+                .destination("Djerba")
+                .dureeJours(5)
+                .prixBase(new BigDecimal("800"))
+                .ajouterEtape(etape)
+                .build();
 
         assertEquals(1, circuit.getEtapes().size());
-        assertEquals("Visite Houmt Souk",
-                circuit.getEtapes().get(0).getNom());
+        assertEquals(
+                "Visite Houmt Souk",
+                circuit.getEtapes().get(0).getNom()
+        );
     }
 
     @Test
     void shouldRejectNegativePrice() {
+
         assertThrows(IllegalArgumentException.class,
-                () -> new Circuit(1, "Circuit", "Djerba",
-                        5, new BigDecimal("-100")));
+                () -> new CircuitBuilder()
+                        .id(1)
+                        .nom("Circuit")
+                        .destination("Djerba")
+                        .dureeJours(5)
+                        .prixBase(new BigDecimal("-100"))
+                        .build());
     }
 }
