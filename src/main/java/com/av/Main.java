@@ -1,14 +1,19 @@
 package com.av;
 
+import com.av.factory.TransportAerienFactory;
+import com.av.factory.TransportBusFactory;
+import com.av.factory.TransportFactory;
+
 public class Main {
 
     public static void main(String[] args) {
 
-        System.out.println("=================================");
-        System.out.println("       AGENCE DE VOYAGES");
-        System.out.println("=================================");
-        System.out.println("Welcome to our Travel Agency!");
-        System.out.println("Application started successfully.");
+        TransportFactory fabriqueAvion = new TransportAerienFactory();
+        fabriqueAvion.afficherTransport();
 
+        System.out.println("----------------------");
+
+        TransportFactory fabriqueBus = new TransportBusFactory();
+        fabriqueBus.afficherTransport();
     }
 }
