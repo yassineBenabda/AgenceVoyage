@@ -1,30 +1,68 @@
 package com.av;
 
+import com.av.builder.CircuitBuilder;
 import com.av.decorator.*;
+import com.av.facade.*;
+import com.av.factory.*;
+import com.av.model.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 public class Main {
 
     public static void main(String[] args) {
 
-        // 1. Créer le forfait de base
-        OffreVoyage offre = new ForfaitVoyage(
-                "Djerba",
-                new BigDecimal("800.00")
+        // Client
+        Client client = new Client(
+                1,
+                "Ahmed Ben Ali",
+                "ahmed@gmail.com",
+                "22111222"
         );
 
-        // 2. Ajouter un guide
-        offre = new GuideDecorator(offre);
+        // Circuit construit avec Builder
+        Circuit circuit = new CircuitBuilder()
+                .id(1)
+                .nom("Voyage Djerba")
+                .destination("Djerba")
+                .dureeJours(5)
+                .prixBase(new BigDecimal("800.00"))
+                .build();
 
-        // 3. Ajouter les repas
-        offre = new RepasDecorator(offre);
+        // Création de la façade
+        ReservationFacade facade = new ReservationFacade();
 
-        // 4. Ajouter une excursion
-        offre = new ExcursionDecorator(offre);
+        // Réservation complète
+        ReservationResult resultat = facade.reserver(
+                client,
+                circuit,
+                LocalDate.now(),
+                2,
+                Saison.HAUTE_SAISON,
+                new TransportAerienFactory(),
+                true,
+                true,
+                true
+        );
 
-        // 5. Afficher le résultat
-        System.out.println("Description : " + offre.getDescription());
-        System.out.println("Prix final : " + offre.getPrix() + " DT");
+        // Affichage
+        System.out.println("===== CONFIRMATION =====");
+        System.out.println("Client : " +
+                resultat.getReservation().getClient().getNom());
+
+        System.out.println("Destination : " +
+                circuit.getDestination());
+
+        System.out.println("Transport : " +
+                resultat.getTransport().getType());
+
+        System.out.println("Services : " +
+                resultat.getOffre().getDescription());
+
+        System.out.println("Nombre de personnes : 2");
+
+        System.out.println("Prix total : " +
+                resultat.getPrixTotal() + " DT");
     }
 }
